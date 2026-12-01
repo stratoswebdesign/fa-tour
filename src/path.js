@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // Az ösvény: enyhe S-kanyar a -z irányba. A görgetés 0..1 értéke ezen visz végig.
-export const PATH = { z0: 8, z1: -100, eye: 1.62 };
+export const PATH = { z0: 8, z1: -141, eye: 1.62 };
 
 export const pathX = (z) => Math.sin(z * 0.085) * 0.9;
 

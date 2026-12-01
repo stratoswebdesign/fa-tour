@@ -15,18 +15,32 @@ Ezután: http://localhost:4175
 
 A `?debug` címmel (`http://localhost:4175/?debug`) elérhető a `window.__fa` teszt-horog.
 
+## Tartalom szerkesztése
+
+Minden szöveg és később tölthető lista a `src/content.js` fájlban van:
+
+- `STOPS` – a séta állomásai (a képek egyben a menüpontok) és a megnyitott kép melletti szöveg
+- `AMBASSADORS`, `EMPTY_FRAMES` – nagykövetek és az üres „Hamarosan” keretek száma
+- `SUPPORTERS` – támogatók (név, link, logó)
+- `EVENTS` – rendezvények (dátum, cím, helyszín)
+- `COMPETITION_VIDEO` – a pályázati videó linkje
+- `VERSES` – a séta közben beúszó sorok
+
+Új nagyköveti fotó: 4:5 arányú állókép az `assets/ambassadors` mappába.
+
 ## Felépítés
 
 - `index.html`, `styles.css` – az oldal váza és a tipográfia
-- `src/main.js` – betöltés, belépés, görgetés, a képek megnyitása
+- `src/content.js` – a szerkeszthető tartalom
+- `src/main.js` – betöltés, belépés, görgetés, menü, a képek megnyitása
 - `src/world.js` – az erdő (fák, köd, fények, hajnal)
-- `src/paintings.js` – a képek adatai, a keret és a festményanyag
+- `src/paintings.js` – a keret, a festményanyag és a portrék
 - `src/audio.js` – generált háttérhang
 - `src/path.js` – az ösvény és a közös segédfüggvények
-- `assets/paintings/` – a mintaképek
+- `assets/paintings/`, `assets/ambassadors/`, `assets/people/` – festmények, nagyköveti portrék, szervezők
 
 ## Állapot
 
-Prototípus. A képcímek munkacímek; a technika, a méret és az ár még hiányzik.
+Prototípus. A hírlevél-feliratkozás és az online galéria gombja még nem él.
 A three.js és a Lenis jelenleg CDN-ről töltődik, élesítés előtt csomagolni kell.
-A festmények Moldvai Réka alkotásai, minden joguk a művészé.
+A festmények Moldvai Réka alkotásai, a portrék a nagykövetek és a szervezők fotói; minden joguk a tulajdonosuké.

@@ -64,6 +64,9 @@ function taperedTube(points, r0, r1, seg = 12, rad = 5) {
 
 export function createWorld(renderer, layout) {
   const rnd = mulberry32(11);
+  // Az erdő az ösvény hosszához igazodik: `far` az a mélység, ameddig fák, köd és fények kellenek.
+  const far = -PATH.z1 + 28;            // az eredeti, 100 m-es ösvénynél 128
+  const grow = far / 128;                // ennyivel több elem kell a hosszabb úthoz
   const scene = new THREE.Scene();
   scene.background = NIGHT.clone();
   scene.fog = new THREE.FogExp2(NIGHT.clone(), 0.042);
@@ -165,7 +168,7 @@ export function createWorld(renderer, layout) {
   {
     const p = [], uv = [], idx = [];
     let n = 0;
-    for (let z = 14; z >= -116; z -= 1, n++) {
+    for (let z = 14; z >= PATH.z1 - 16; z -= 1, n++) {
       const x = pathX(z);
       p.push(x - 1.5, 0.02, z, x + 1.5, 0.02, z);
       uv.push(0, z / 18, 1, z / 18);
@@ -183,15 +186,15 @@ export function createWorld(renderer, layout) {
   const free = (x, z, r) => Math.abs(x - pathX(z)) > r && sight.every((s) => distToSegment(x, z, s) > 2.4);
 
   const trees = [];
-  for (let z = 12; z > -128; z -= 4.2) {
+  for (let z = 12; z > -far; z -= 4.2) {
     for (const side of [-1, 1]) {
       const zz = z + rnd() * 2.4 - 1.2;
       const x = pathX(zz) + side * (4.5 + rnd() * 1.5);
       if (free(x, zz, 3.6)) trees.push({ x, z: zz, s: 1.1 + rnd() * 0.6, lean: side * (0.05 + rnd() * 0.07), side, alley: true });
     }
   }
-  for (let i = 0; i < 560; i++) {
-    const z = 18 - rnd() * 160;
+  for (let i = 0; i < Math.round(560 * grow); i++) {
+    const z = 18 - rnd() * (far + 32);
     const side = rnd() < 0.5 ? -1 : 1;
     const x = pathX(z) + side * (6.8 + Math.pow(rnd(), 1.5) * 46);
     if (free(x, z, 6.5)) trees.push({ x, z, s: 0.55 + rnd() * 1.3, lean: (rnd() - 0.5) * 0.08, side, alley: false });
@@ -279,8 +282,8 @@ export function createWorld(renderer, layout) {
   // ---------- köd ----------
   const mist = [];
   const mistMat = [0.05, 0.08, 0.11].map((o) => new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, opacity: o, color: '#9cc4ea' }));
-  for (let i = 0; i < 54; i++) {
-    const z = 8 - rnd() * 128;
+  for (let i = 0; i < Math.round(54 * grow); i++) {
+    const z = 8 - rnd() * far;
     const s = new THREE.Sprite(mistMat[i % 3]);
     const x = pathX(z) + (rnd() - 0.5) * 30;
     s.position.set(x, 0.4 + rnd() * 1.5, z);
@@ -290,10 +293,10 @@ export function createWorld(renderer, layout) {
   }
 
   // ---------- szentjánosbogarak / aranypor ----------
-  const flyN = 1400;
+  const flyN = Math.round(1400 * grow);
   const flyPos = new Float32Array(flyN * 3), flySeed = new Float32Array(flyN);
   for (let i = 0; i < flyN; i++) {
-    const z = 10 - rnd() * 126;
+    const z = 10 - rnd() * (far - 2);
     flyPos[i * 3] = pathX(z) + (rnd() - 0.5) * 22;
     flyPos[i * 3 + 1] = 0.25 + Math.pow(rnd(), 1.6) * 5;
     flyPos[i * 3 + 2] = z;
@@ -366,10 +369,10 @@ export function createWorld(renderer, layout) {
   });
 
   // hulló levelek
-  const leafN = 380;
+  const leafN = Math.round(380 * grow);
   const leafPos = new Float32Array(leafN * 3), leafSeed = new Float32Array(leafN);
   for (let i = 0; i < leafN; i++) {
-    const z = 10 - rnd() * 124;
+    const z = 10 - rnd() * (far - 4);
     leafPos[i * 3] = pathX(z) + (rnd() - 0.5) * 17;
     leafPos[i * 3 + 1] = rnd() * 7;
     leafPos[i * 3 + 2] = z;

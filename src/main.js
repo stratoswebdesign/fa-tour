@@ -4,22 +4,34 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createWorld } from './world.js';
-import { PAINTINGS, layoutOf, buildPainting, loadImage } from './paintings.js';
+import { PAINTINGS, layoutOf, buildPainting, loadImage, placeholderArt } from './paintings.js';
 import { PATH, pathPoint, progressAt, smooth } from './path.js';
 import { createAudio } from './audio.js';
+import { VERSES, MENU, EVENTS } from './content.js';
 
 const $ = (s) => document.querySelector(s);
 const { clamp, lerp } = THREE.MathUtils;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const body = document.body;
 
-// A séta közben beúszó sorok – Moldvai Réka saját megfogalmazásai a jelentkezéséből.
-const VERSES = [
-  { at: 0.215, side: 'right', lines: ['A fák, az erdők', 'és az ember kapcsolata', 'áll a középpontban.'] },
-  { at: 0.375, side: 'left', lines: ['Mintegy húsz festőművész,', 'közel ötven alkotás,', 'egyetlen közös cél:'] },
-  { at: 0.53, side: 'right', lines: ['hogy a művészet', 'valódi erdőket', 'hozzon létre.'] },
-  { at: 0.7, side: 'left', lines: ['„A művészet nemcsak gondolatokat', 'és érzéseket ébreszthet,', 'hanem kézzelfogható,', 'maradandó értéket is teremthet.”'], by: 'Moldvai Réka' },
-];
+// Az ösvény hossza méterben; a görgetés 0..1 értéke ezen visz végig.
+const LEN = PATH.z0 - PATH.z1;
+const m2p = (m) => m / LEN;              // méter → görgetési arány
+const atZ = (z) => (PATH.z0 - z) / LEN;  // az ösvény adott pontja → görgetési arány
+
+// Rendezvények a séta utáni oldalon (a 3D-től függetlenül, hogy akkor is látsszanak, ha az nem indul el).
+if (EVENTS.length) {
+  $('#events-empty').hidden = true;
+  $('#events').append(...EVENTS.map((E) => {
+    const li = document.createElement('li'), when = document.createElement('p'), what = document.createElement(E.url ? 'a' : 'p'), where = document.createElement('p');
+    when.className = 'label'; when.textContent = E.date;
+    what.className = 'event-title'; what.textContent = E.title;
+    if (E.url) { what.href = E.url; what.target = '_blank'; what.rel = 'noopener'; }
+    where.textContent = E.place ?? '';
+    li.append(when, what, where);
+    return li;
+  }));
+}
 
 const fail = (msg, err) => {
   const el = $('#load-error');
@@ -87,21 +99,21 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('cli
 // ---------- feliratok a jelenet fölött ----------
 const versesEl = $('#verses');
 const verseLines = [];
+const LINE = m2p(1.2); // ennyi úttal követik egymást a sorok
 for (const V of VERSES) {
   const box = document.createElement('p');
   box.className = `verse ${V.side}`;
-  V.lines.forEach((text, i) => {
+  const at = atZ(V.z), n = V.lines.length;
+  const add = (text, when, cls) => {
     const s = document.createElement('span');
+    if (cls) s.className = cls;
     s.textContent = text;
     box.append(s);
-    verseLines.push({ el: s, at: V.at + (i - (V.lines.length - 1) / 2) * 0.011 });
-  });
-  if (V.by) {
-    const s = document.createElement('span');
-    s.className = 'by'; s.textContent = V.by;
-    box.append(s);
-    verseLines.push({ el: s, at: V.at + (V.lines.length / 2) * 0.011 });
-  }
+    verseLines.push({ el: s, at: when, right: V.side === 'right' });
+  };
+  if (V.label) add(V.label, at - (n / 2 + 0.5) * LINE, 'by top');
+  V.lines.forEach((text, i) => add(text, at + (i - (n - 1) / 2) * LINE));
+  if (V.by) add(V.by, at + (n / 2) * LINE, 'by');
   versesEl.append(box);
 }
 const setBlurFade = (el, d, shift = 18, dim = 1) => {
@@ -114,51 +126,73 @@ const setBlurFade = (el, d, shift = 18, dim = 1) => {
 
 const two = (n) => String(n).padStart(2, '0');
 
-// ---------- képek betöltése ----------
+// ---------- állomások betöltése ----------
+const menuLabel = Object.fromEntries(MENU.filter((M) => M.section).map((M) => [M.section, M.label]));
+const nameOf = (P) => P.label ?? menuLabel[P.section];
 const paintings = [];
 const hotspots = $('#hotspots'), rail = $('#rail');
 const loadSteps = PAINTINGS.length + 1; // a képek, majd a jelenet bemelegítése
 const setLoaded = (n) => { $('#hint-text').textContent = `Betöltés ${Math.round((n / loadSteps) * 100)}%`; };
 try {
+  // minden kép egyszerre indul letölteni; a jelenetbe sorrendben kerülnek be
+  const images = PAINTINGS.map((S) => (S.src ? loadImage(S.src) : Promise.resolve(placeholderArt())));
+  images.forEach((pr) => pr.catch(() => {}));
   for (let i = 0; i < PAINTINGS.length; i++) {
-    const img = await loadImage(PAINTINGS[i].src);
-    const P = buildPainting(PAINTINGS[i], img);
+    const P = buildPainting(PAINTINGS[i], await images[i]);
     P.index = i;
     scene.add(P.group);
     paintings.push(P);
+    P.viewAt = progressAt(P.z, P.side === 0 ? 8 : P.photo ? 5.5 : 8.5);
 
-    const spot = document.createElement('button');
-    spot.type = 'button'; spot.className = 'spot';
-    spot.textContent = 'Kép megnyitása';
-    spot.setAttribute('aria-label', `${P.title} megnyitása`);
-    spot.addEventListener('click', () => open(P));
-    spot.addEventListener('pointerenter', () => audio.chime());
-    hotspots.append(spot);
-    P.spot = spot;
-
-    const li = document.createElement('li'), tick = document.createElement('button');
-    tick.type = 'button';
-    tick.setAttribute('aria-label', `${i + 1}. kép: ${P.title}`);
-    const railLabel = document.createElement('span');
-    railLabel.className = 'rail-label';
-    railLabel.textContent = `${two(i + 1)} — ${P.title}`;
-    railLabel.setAttribute('aria-hidden', 'true');
-    tick.append(railLabel);
-    P.viewAt = progressAt(P.z, P.side === 0 ? 8 : 8.5);
-    tick.addEventListener('click', () => scrollToY(P.viewAt * walkRange()));
-    li.append(tick); rail.append(li);
-    P.tick = tick;
+    if (!P.empty) {
+      const spot = document.createElement('button');
+      spot.type = 'button'; spot.className = 'spot';
+      spot.textContent = nameOf(P);
+      spot.setAttribute('aria-label', `${nameOf(P)} megnyitása`);
+      spot.addEventListener('click', () => open(P));
+      spot.addEventListener('pointerenter', () => audio.chime());
+      hotspots.append(spot);
+      P.spot = spot;
+    }
 
     // a textúrák feltöltése most, hogy séta közben ne akadjon meg a kép
-    for (const t of [P.mat.map, P.mat.normalMap, P.mat.roughnessMap, P.mat.displacementMap]) renderer.initTexture(t);
+    for (const t of [P.mat.map, P.mat.normalMap, P.mat.roughnessMap, P.mat.displacementMap]) if (t) renderer.initTexture(t);
     setLoaded(i + 1);
   }
 } catch (err) {
   fail('A képeket nem sikerült betölteni. Frissítsd az oldalt, és ha így sem megy, nézd meg az internetkapcsolatot.', err);
   throw err;
 }
-const canvases = paintings.map((P) => P.canvas);
+// megnyitható állomások (az üres keretek nem azok), a lapozás sorrendjében
+const openable = paintings.filter((P) => !P.empty);
+openable.forEach((P, i) => { P.order = i; });
+const neighbour = (P, dir) => openable[(P.order + dir + openable.length) % openable.length];
+const canvases = openable.map((P) => P.canvas);
 document.fonts.load('500 36px "Fraunces"').then(() => paintings.forEach((P) => P.refreshPlate())).catch(() => {});
+
+// A menü: az oldalsó jelző pontjai. Egy pont egy menüponthoz tartozó képre (vagy képcsoportra) visz.
+const railItems = MENU.map((M, i) => {
+  const li = document.createElement('li'), tick = document.createElement('button');
+  tick.type = 'button';
+  tick.setAttribute('aria-label', M.label);
+  const railLabel = document.createElement('span');
+  railLabel.className = 'rail-label';
+  railLabel.textContent = `${two(i + 1)} — ${M.label}`;
+  railLabel.setAttribute('aria-hidden', 'true');
+  tick.append(railLabel);
+  li.append(tick); rail.append(li);
+  const group = M.section ? paintings.filter((P) => P.section === M.section) : [];
+  if (group.length) {
+    tick.addEventListener('click', () => scrollToY(group[0].viewAt * walkRange()));
+    return { tick, from: group[0].viewAt, to: group[group.length - 1].viewAt };
+  }
+  tick.addEventListener('click', () => {
+    const el = document.querySelector(M.href);
+    if (el) scrollToY(el.getBoundingClientRect().top + scrollY - 40);
+  });
+  return { tick, from: null, to: null };
+});
+const TICK = m2p(4.9);
 
 // ---------- állapot ----------
 let entered = false;
@@ -188,17 +222,20 @@ function computeWalkPose(p, extra) {
   if (!reduced) walkPos.y += Math.sin(walkPos.z * 1.3) * 0.014;
   pathPoint(p + 0.04, walkTarget);
   walkTarget.y = 1.72 + extra * 1.3;
-  // a tekintet a közeledő kép felé húz
+  // a tekintet a közeledő kép felé húz; a sűrűn függő portréknál később és rövidebb ideig
+  const narrow = camera.aspect < 0.8;
   for (const P of paintings) {
     if (P.side === 0) continue;
     const ahead = walkPos.z - P.pos.z;
-    const w = smooth(ahead, -1.5, 3) * (1 - smooth(ahead, 8, 15));
+    const w = P.photo
+      ? smooth(ahead, -0.5, 2) * (1 - smooth(ahead, 4.5, 7.5))
+      : smooth(ahead, -1.5, 3) * (1 - smooth(ahead, 8, 15));
     // álló képernyőn a kép különben kilógna oldalt, ezért ott erősebben fordulunk felé
-    if (w > 0) walkTarget.lerp(P.pos, w * (camera.aspect < 0.8 ? 0.78 : 0.34));
+    if (w > 0) walkTarget.lerp(P.pos, w * (narrow ? (P.photo ? 0.72 : 0.78) : (P.photo ? 0.3 : 0.34)));
   }
   // az ösvény végén a záró kép kerül a kép közepére
   const last = paintings[paintings.length - 1];
-  if (last) walkTarget.lerp(v.copy(last.pos).setY(walkTarget.y), smooth(p, 0.86, 1));
+  if (last) walkTarget.lerp(v.copy(last.pos).setY(walkTarget.y), smooth(p, 1 - m2p(16), 1));
 }
 
 function computeOpenPose(P) {
@@ -215,19 +252,20 @@ function computeOpenPose(P) {
 
 // ---------- kép megnyitása / bezárása ----------
 const plate = $('#plate');
+const plateScroll = $('#plate-scroll');
 function fillPlate(P) {
-  $('#plate-kicker').textContent = `N° ${two(P.index + 1)} / ${two(paintings.length)} · munkacím`;
-  $('#plate-title').textContent = P.title;
-  $('#plate-artist').textContent = P.artist;
+  const group = openable.filter((Q) => Q.section === P.section);
+  $('#plate-kicker').textContent = group.length > 1 ? `${P.kicker} · ${group.indexOf(P) + 1} / ${group.length}` : P.kicker;
+  $('#plate-title').textContent = P.heading;
+  $('#plate-body').innerHTML = P.html; // saját, megbízható tartalom a content.js-ből
+  const caption = $('#plate-caption');
+  caption.textContent = P.caption ?? ''; caption.hidden = !P.caption;
+  const cta = $('#plate-cta');
+  cta.hidden = !P.cta; cta.textContent = P.cta?.label ?? '';
   $('#plate-note').textContent = '';
-  $('#plate-data').replaceChildren(...[['Technika', P.technique], ['Méret', P.size], ['Kikiáltási ár', P.price]].map(([k, val]) => {
-    const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = k;
-    dd.textContent = val ?? 'hamarosan';
-    if (!val) dd.className = 'todo';
-    row.append(dt, dd);
-    return row;
-  }));
+  $('#plate-prev').textContent = `← ${nameOf(neighbour(P, -1))}`;
+  $('#plate-next').textContent = `${nameOf(neighbour(P, 1))} →`;
+  plateScroll.scrollTop = 0;
 }
 // megnyitott képnél a háttérben lévő vezérlők nem kaphatnak fókuszt
 const behind = [$('.top'), $('main'), rail, hotspots];
@@ -266,7 +304,7 @@ function close() {
 let switching = false;
 function step(dir) {
   if (!active || mixTarget === 0 || switching) return;
-  const Q = paintings[(active.index + dir + paintings.length) % paintings.length];
+  const Q = neighbour(active, dir);
   switching = true;
   body.classList.add('blink');
   setTimeout(() => {
@@ -288,7 +326,10 @@ addEventListener('keydown', (e) => {
   else if (active && e.key === 'ArrowLeft') step(-1);
 });
 $('#plate-cta').addEventListener('click', () => {
-  $('#plate-note').textContent = 'Ez még prototípus: az érdeklődést itt később lehet majd elküldeni.';
+  const cta = active?.cta;
+  if (!cta) return;
+  if (cta.url) location.href = cta.url;
+  else $('#plate-note').textContent = cta.soon;
 });
 
 function setHover(P) {
@@ -309,7 +350,7 @@ const hit = (x, y) => {
   ndc.set((x / innerWidth) * 2 - 1, -((y / innerHeight) * 2 - 1));
   raycaster.setFromCamera(ndc, camera);
   const h = raycaster.intersectObjects(canvases, false)[0];
-  return h ? paintings[canvases.indexOf(h.object)] : null;
+  return h ? openable[canvases.indexOf(h.object)] : null;
 };
 addEventListener('click', (e) => {
   if (!entered || active) return;
@@ -390,7 +431,7 @@ resize();
 // ---------- képkocka ----------
 const hero = $('#hero'), hint = $('#hint'), cursor = $('#cursor');
 const clock = new THREE.Clock();
-let lastFg = -1;
+let lastFg = -1, lastQuiet = 0;
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -450,18 +491,22 @@ function frame(now) {
   // képek
   for (const P of paintings) {
     const o = P === active ? m : 0;
-    P.mat.displacementScale = lerp(0.016, 0.058, o);
-    P.mat.displacementBias = -P.mat.displacementScale / 2;
+    if (!P.photo) {
+      P.mat.displacementScale = lerp(0.016, 0.058, o);
+      P.mat.displacementBias = -P.mat.displacementScale / 2;
+    }
     // a kép „felébred", ahogy a látogató közeledik hozzá
     const dist = camera.position.distanceTo(P.pos);
     const near = 1 - smooth(dist, 8, 21);
-    P.mat.emissiveIntensity = lerp(lerp(0.15, 0.34, near), 0.42, o);
+    P.mat.emissiveIntensity = lerp(lerp(0.15, 0.34, near), 0.42, o) * (P.glow ?? 1); // világos képnél visszafogva, hogy ne égjen ki
     P.halo.material.opacity = lerp(lerp(0.05, 0.2, near), 0.3, o);
     P.group.rotation.z = reduced ? 0 : Math.sin(time * 0.5 + P.phase) * 0.008 * (1 - o);
 
-    // „Kép megnyitása" felirat
+    // a kép alatti felirat (a menüpont vagy a nagykövet neve)
+    if (!P.spot) continue;
     const facing = v.copy(camera.position).sub(P.pos).dot(P.normal) > 0.5;
-    let a = entered && facing ? (1 - smooth(dist, 9.5, 15)) * smooth(dist, 2.4, 3.6) * (1 - smooth(m, 0, 0.3)) * (1 - smooth(extra, 0.05, 0.3)) : 0;
+    const far = P.photo ? 11 : 15;
+    let a = entered && facing ? (1 - smooth(dist, far - 5.5, far)) * smooth(dist, 2.4, 3.6) * (1 - smooth(m, 0, 0.3)) * (1 - smooth(extra, 0.05, 0.3)) : 0;
     v.copy(P.anchor).project(camera);
     if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) a = 0;
     const s = P.spot.style;
@@ -469,8 +514,8 @@ function frame(now) {
       s.visibility = 'visible'; s.opacity = a.toFixed(3);
       s.transform = `translate(${((v.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translateX(-50%)`;
     } else if (s.visibility !== 'hidden') { s.visibility = 'hidden'; s.opacity = '0'; }
-    P.tick.classList.toggle('on', Math.abs(pS - P.viewAt) < 0.045);
   }
+  for (const R of railItems) if (R.from !== null) R.tick.classList.toggle('on', pS > R.from - TICK && pS < R.to + TICK);
 
   // egér a kép fölött
   if (needRay && entered && !active) { needRay = false; setHover(hit(pointer.cx, pointer.cy)); }
@@ -478,15 +523,21 @@ function frame(now) {
 
   // szövegek
   const dim = 1 - smooth(m, 0, 0.4); // megnyitott kép mellett a sorok eltűnnek
-  setBlurFade(hero, pS / 0.055, 30, dim);
-  for (const L of verseLines) setBlurFade(L.el, (pS - L.at) / 0.046, 18, dim);
-  hint.classList.toggle('on', !loaded || (entered && pS < 0.012 && !active));
+  setBlurFade(hero, pS / m2p(5.9), 30, dim);
+  // a jobb oldali sorok alatt a menüjelző felirata elhalványul, hogy ne írjanak egymásra
+  let quiet = 0;
+  for (const L of verseLines) {
+    setBlurFade(L.el, (pS - L.at) / m2p(5), 18, dim);
+    if (L.right) quiet = Math.max(quiet, +L.el.style.opacity);
+  }
+  if (Math.abs(quiet - lastQuiet) > 0.02) { lastQuiet = quiet; rail.style.setProperty('--quiet', quiet.toFixed(2)); }
+  hint.classList.toggle('on', !loaded || (entered && pS < m2p(1.3) && !active));
   body.classList.toggle('past-walk', extra > 0.08);
 
   // a jelenet fölötti szöveg hajnalban sötétre vált, hogy olvasható maradjon
   // Ugyanez történik a fehér töltőképernyőn és a világos ködben. A váltás a háttér tényleges
   // világosságát követi, és gyors: így a szöveg sosem szürkül össze a háttérrel.
-  const light = smooth(world.state.bgLum, 0.2, 0.32) * (1 - smooth(extra, 0.05, 0.45)) * (1 - m);
+  const light = smooth(world.state.bgLum, 0.13, 0.19) * (1 - smooth(extra, 0.05, 0.45)) * (1 - m);
   const k = Math.round(light * 40) / 40, night = 1 - k;
   if (k !== lastFg) {
     lastFg = k;
@@ -520,7 +571,7 @@ $('#enter-sound').focus({ preventScroll: true });
 
 // kézi ellenőrzéshez a konzolból – csak a ?debug címmel érhető el
 if (new URLSearchParams(location.search).has('debug')) window.__fa = {
-  world, paintings, open, close, enter, scrollToY, walkRange,
+  world, paintings, openable, open, close, enter, scrollToY, walkRange,
   get progress() { return pS; },
   settle() { mix = mixTarget; mixVel = 0; pointer.sx = pointer.x; pointer.sy = pointer.y; },
   // a ködös nyitány adott pontjára ugrik (0..1); 1-nél a séta is elindul

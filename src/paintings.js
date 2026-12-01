@@ -1,16 +1,9 @@
 import * as THREE from 'three';
 import { PATH, pathX, canvasTexture, smooth } from './path.js';
+import { STOPS } from './content.js';
 
-// A prototípus képei. A címek munkacímek; technika, méret és ár a művésztől érkezik majd.
-// side: +1 jobb, -1 bal, 0 az ösvény végén szemben. h: a kép magassága méterben a térben.
-export const PAINTINGS = [
-  { src: 'assets/paintings/3.jpg', title: 'Fasor', artist: 'Moldvai Réka', z: -9, side: 1, h: 1.5 },
-  { src: 'assets/paintings/4.jpg', title: 'Kék óriás', artist: 'Moldvai Réka', z: -26, side: -1, h: 1.55 },
-  { src: 'assets/paintings/6.jpg', title: 'Gyökerek', artist: 'Moldvai Réka', z: -43, side: 1, h: 1.85 },
-  { src: 'assets/paintings/1.jpg', title: 'Hosszú árnyékok', artist: 'Moldvai Réka', z: -60, side: -1, h: 1.3 },
-  { src: 'assets/paintings/2.jpg', title: 'Áttörő fény', artist: 'Moldvai Réka', z: -76, side: 1, h: 0.9 },
-  { src: 'assets/paintings/5.jpg', title: 'Fénykapu', artist: 'Moldvai Réka', z: PATH.z1 - 8, side: 0, h: 1.75 },
-];
+// A séta állomásai (festmények, nagyköveti portrék, üres keretek) a tartalomfájlból jönnek.
+export const PAINTINGS = STOPS;
 
 // Hol áll és merre néz egy kép. Az oldalsó képek a közeledő látogató felé fordulnak.
 export function layoutOf(P) {
@@ -19,7 +12,7 @@ export function layoutOf(P) {
   if (P.side === 0) {
     pos.set(pathX(PATH.z1), 1.8, P.z);
   } else {
-    pos.set(pathX(P.z) + P.side * 3.1, 1.75, P.z);
+    pos.set(pathX(P.z) + P.side * (P.off ?? 3.1), 1.75, P.z);
     const dx = pathX(P.z + 7.5) - pos.x;
     yaw = Math.atan2(dx, 7.5);
   }
@@ -257,10 +250,48 @@ function drawNameplate(g, w, h, title) {
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   g.strokeStyle = 'rgba(40,24,4,.55)'; g.lineWidth = 2; g.strokeRect(7, 7, w - 14, h - 14);
   g.fillStyle = 'rgba(30,18,4,.88)';
-  g.font = '500 36px "Fraunces", Georgia, serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  const text = title.toLocaleUpperCase('hu').split('').join('  ');
+  // ritkított nagybetűk; hosszabb címnél kisebb betű és szűkebb ritkítás, hogy ne torzuljon
+  const upper = title.toLocaleUpperCase('hu');
+  let size = 36, text = upper;
+  for (const [sz, gap] of [[36, '  '], [32, ' '], [28, ' '], [25, '\u200a'], [22, '']]) {
+    size = sz; text = upper.split('').join(gap);
+    g.font = `500 ${sz}px "Fraunces", Georgia, serif`;
+    if (g.measureText(text).width <= w - 44) break;
+  }
+  g.font = `500 ${size}px "Fraunces", Georgia, serif`;
   g.fillText(text, w / 2, h / 2 + 3, w - 40);
+}
+
+// Üres keret „vászna”: sötét, festett kék felület, amíg a portré meg nem érkezik.
+export function placeholderArt() {
+  const c = document.createElement('canvas');
+  c.width = 480; c.height = 600;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, c.height);
+  bg.addColorStop(0, '#16306c'); bg.addColorStop(1, '#070f29');
+  g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 260; i++) {
+    g.strokeStyle = ['#1f4a9a', '#0c1b45', '#2c6cc0', '#12285c'][i % 4];
+    g.globalAlpha = 0.1 + rnd() * 0.22; g.lineWidth = 6 + rnd() * 22; g.lineCap = 'round';
+    const x = rnd() * c.width, y = rnd() * c.height, l = 30 + rnd() * 110, a = -0.5 + rnd();
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * l, y + Math.cos(a) * l); g.stroke();
+  }
+  g.globalAlpha = 1;
+  const v = g.createRadialGradient(c.width / 2, c.height * 0.45, 40, c.width / 2, c.height / 2, c.height * 0.7);
+  v.addColorStop(0, 'rgba(120,170,240,.16)'); v.addColorStop(1, 'rgba(3,8,22,.55)');
+  g.fillStyle = v; g.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
+// Fotóhoz (portréhoz) csak a kép kell: se festékdomborzat, se fémes csillogás.
+function photoMap(img) {
+  const w = Math.min(img.width, 1024), h = Math.round((w * img.height) / img.width);
+  const map = canvasTexture(w, h, (g) => { g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, h); });
+  map.anisotropy = 8;
+  return map;
 }
 
 export function loadImage(src) {
@@ -279,21 +310,30 @@ export function buildPainting(P, img) {
   const h = P.h, w = Math.min(h * (img.width / img.height), 2.5);
   const fs = THREE.MathUtils.clamp(h / 1.5, 0.72, 1.12); // a keret vastagsága a képmérethez igazodik
   const prof = frameProfile(fs);
-  const maps = deriveMaps(img);
 
   const group = new THREE.Group();
   group.position.copy(L.pos);
   group.rotation.y = L.yaw;
 
-  const mat = new THREE.MeshStandardMaterial({
-    map: maps.map, normalMap: maps.normal, normalScale: new THREE.Vector2(1.1, 1.1),
-    roughnessMap: maps.orm, metalnessMap: maps.orm, roughness: 1, metalness: 1,
-    displacementMap: maps.height, displacementScale: 0.016, displacementBias: -0.008,
-    emissive: '#ffffff', emissiveMap: maps.map, emissiveIntensity: 0.34,
-    envMapIntensity: 0.9,
-  });
-  const seg = 128;
-  const canvas = new THREE.Mesh(new THREE.PlaneGeometry(w, h, seg, Math.max(8, Math.round((seg * h) / w))), mat);
+  let mat;
+  if (P.photo) {
+    const map = photoMap(img);
+    mat = new THREE.MeshStandardMaterial({
+      // a fotó főleg a saját fényéből látszik: a lámpás közelről különben kiégetné
+      map, color: '#777777', roughness: 0.92, metalness: 0, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.34, envMapIntensity: 0.3,
+    });
+  } else {
+    const maps = deriveMaps(img);
+    mat = new THREE.MeshStandardMaterial({
+      map: maps.map, normalMap: maps.normal, normalScale: new THREE.Vector2(1.1, 1.1),
+      roughnessMap: maps.orm, metalnessMap: maps.orm, roughness: 1, metalness: 1,
+      displacementMap: maps.height, displacementScale: 0.016, displacementBias: -0.008,
+      emissive: '#ffffff', emissiveMap: maps.map, emissiveIntensity: 0.34,
+      envMapIntensity: 0.9,
+    });
+  }
+  const seg = P.photo ? 1 : 128;
+  const canvas = new THREE.Mesh(new THREE.PlaneGeometry(w, h, seg, P.photo ? 1 : Math.max(8, Math.round((seg * h) / w))), mat);
   canvas.userData.painting = P;
   group.add(canvas);
 

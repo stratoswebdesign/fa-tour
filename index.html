@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fa Tour – festmények, amelyekből erdő lesz</title>
-  <meta name="description" content="Jótékonysági vándorkiállítás a fákért: mintegy húsz festőművész alkotásai, amelyek bevétele valódi erdők létrehozását támogatja.">
+  <title>Fa Tour – festmények, amelyekből valódi erdő lesz</title>
+  <meta name="description" content="Jótékonysági vándorkiállítás a fákért: mintegy húsz festő közel ötven képe. Az alkotások bevételének egy részével a 10 Millió Fa Alapítvány munkáját, új fák ültetését támogatjuk.">
   <meta name="theme-color" content="#050c20">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050c20'/%3E%3Cpath d='M32 10c10 8 15 17 15 25a15 15 0 0 1-30 0c0-8 5-17 15-25z' fill='%23d6a94a'/%3E%3Cpath d='M32 22v32' stroke='%23050c20' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,15 +33,15 @@
     <a class="mark" href="#top" aria-label="Fa Tour – az oldal tetejére"><em>Fa</em> Tour</a>
     <nav class="label" aria-label="Fő navigáció">
       <a href="#kezdemenyezes">A kezdeményezés</a>
-      <a href="#allomasok">Állomások</a>
+      <a href="#rendezvenyek">Rendezvények</a>
       <a href="#hirlevel">Hírlevél</a>
     </nav>
   </header>
 
   <div class="hero" id="hero">
     <p class="label hero-kicker">Jótékonysági vándorkiállítás</p>
-    <h1 id="hero-title">Festmények, amelyekből <em>erdő</em> lesz.</h1>
-    <p class="hero-lede">Mintegy húsz festő közel ötven képe indul útnak. Ami értük befolyik, abból fákat ültetünk.</p>
+    <h1 id="hero-title">Festmények, amelyekből <em>valódi erdő</em> lesz.</h1>
+    <p class="hero-lede">Mintegy húsz festő közel ötven képe indul útnak. Az alkotások bevételének egy részével a 10 Millió Fa Alapítvány munkáját támogatjuk, így új fák ültetését segítjük.</p>
   </div>
 
   <div id="verses" aria-hidden="true"></div>
@@ -57,7 +57,7 @@
     <span class="label enter-tip" aria-hidden="true">Enter ↵</span>
   </div>
 
-  <ol class="rail" id="rail" aria-label="A séta képei"></ol>
+  <ol class="rail" id="rail" aria-label="Menü: a séta állomásai"></ol>
 
   <button id="sound" class="sound" type="button" aria-pressed="false" aria-label="Hang be- és kikapcsolása">
     <svg viewBox="0 0 34 14" width="34" height="14" aria-hidden="true"><path d="M1 7 C 4 7, 4 2, 7 2 S 10 12, 13 12 S 16 2, 19 2 S 22 12, 25 12 S 28 7, 33 7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
@@ -66,19 +66,22 @@
   <div id="cursor" aria-hidden="true"><span class="label">Megnyitás</span></div>
   <div id="blink" aria-hidden="true"></div>
 
-  <!-- Megnyitott kép adatlapja -->
-  <aside id="plate" aria-hidden="true" aria-label="A kép adatlapja" inert>
+  <!-- Megnyitott kép: a menüpont tartalma. A szövegek a src/content.js fájlból töltődnek be. -->
+  <aside id="plate" aria-hidden="true" aria-label="A menüpont tartalma" inert>
     <button id="plate-back" class="label plate-back" type="button">← Vissza az erdőbe</button>
-    <p class="label plate-kicker" id="plate-kicker"></p>
-    <h2 id="plate-title"></h2>
-    <p class="plate-artist" id="plate-artist"></p>
-    <dl id="plate-data"></dl>
-    <button id="plate-cta" class="btn btn-gold" type="button">Érdekel ez a kép</button>
-    <p class="plate-note" id="plate-note" role="status"></p>
-    <p class="plate-tip">Mozgasd az egeret a képen: a lámpás fénye megcsillan a festéken.</p>
+    <div class="plate-scroll" id="plate-scroll" data-lenis-prevent tabindex="0" role="region" aria-labelledby="plate-title">
+      <div class="plate-inner">
+        <p class="label plate-kicker" id="plate-kicker"></p>
+        <h2 id="plate-title"></h2>
+        <div class="plate-body" id="plate-body"></div>
+        <button id="plate-cta" class="btn btn-gold" type="button" hidden></button>
+        <p class="plate-note" id="plate-note" role="status"></p>
+        <p class="label plate-caption" id="plate-caption"></p>
+      </div>
+    </div>
     <div class="plate-nav label">
-      <button id="plate-prev" type="button">← Előző kép</button>
-      <button id="plate-next" type="button">Következő kép →</button>
+      <button id="plate-prev" type="button"></button>
+      <button id="plate-next" type="button"></button>
     </div>
   </aside>
 
@@ -88,7 +91,7 @@
     <div class="after">
       <section id="kezdemenyezes" class="block">
         <p class="label rise">A kezdeményezés</p>
-        <p class="statement reveal">A Fa Tour jótékonysági vándorkiállítás a fákról, az erdőkről és az emberről. A képeket elárverezzük, a bevételből pedig <em>valódi erdő</em> nő.</p>
+        <p class="statement reveal">A Fa Tour jótékonysági kiállítás a fákról, az erdőkről és az emberről. A képeket elárverezzük, a bevételből pedig <em>valódi erdő</em> nő.</p>
         <div class="cols rise">
           <p>A kiállítás több helyszínen mutatkozik be, hogy minél többen találkozzanak a képekkel, és minél több figyelem jusson a fák és az erdők jelentőségére.</p>
           <p>A kezdeményezést Moldvai Réka festőművész indította azzal a meggyőződéssel, hogy összefogással a művészet kézzelfogható, maradandó értéket is teremthet.</p>
@@ -96,28 +99,30 @@
         <dl class="facts rise">
           <div><dt><span class="label">kb.</span> 20</dt><dd class="label">festőművész</dd></div>
           <div><dt><span class="label">kb.</span> 50</dt><dd class="label">alkotás</dd></div>
-          <div><dt><em>több</em></dt><dd class="label">kiállítási helyszín</dd></div>
+          <div><dt>6 <span class="label unit">hektár erdő</span></dt><dd class="label">közös cél</dd></div>
         </dl>
       </section>
 
       <section class="block">
         <p class="label rise">A vászontól az erdőig</p>
         <ol class="steps">
-          <li class="rise"><h3>Kiállítás</h3><p>A képek városról városra járnak, hogy minél többen lássák őket.</p></li>
-          <li class="rise"><h3>Árverés</h3><p>Az alkotások új gazdára találnak.</p></li>
-          <li class="rise"><h3>Faültetés</h3><p>A bevételből erdő lesz. Tervezett partnerünk a 10 Millió Fa Alapítvány.</p></li>
+          <li class="rise"><h3>Kiállítás</h3><p>A fák és erdők ihlette festmények vándorkiállításon találkoznak a közönséggel.</p></li>
+          <li class="rise"><h3>Új gazdára találás</h3><p>A kiállított festmények megvásárolhatóak, és új gazdára találnak. Az eladásukból befolyó összeg egy részét faültetés támogatására fordítjuk.</p></li>
+          <li class="rise"><h3>Faültetés</h3><p>Az eladásokból származó felajánlással a 10 Millió Fa Alapítvány munkáját támogatjuk, és hozzájárulunk a Pölöskefőn tervezett, 6 hektáros erdő telepítéséhez.</p></li>
         </ol>
       </section>
 
-      <section id="allomasok" class="block">
-        <p class="label rise">Állomások</p>
-        <h2 class="reveal">Hol jár majd a kiállítás?</h2>
-        <p class="lead rise">A helyszíneket és az időpontokat itt tesszük közzé, amint véglegesek.</p>
+      <section id="rendezvenyek" class="block">
+        <p class="label rise">Rendezvények</p>
+        <h2 class="reveal">Mi lesz a következő?</h2>
+        <!-- A rendezvények a src/content.js EVENTS listájából töltődnek be; amíg üres, az alábbi mondat látszik. -->
+        <p class="lead rise" id="events-empty">A helyszíneket és az időpontokat itt tesszük közzé, amint véglegesek.</p>
+        <ul class="events" id="events"></ul>
       </section>
 
       <section id="hirlevel" class="block">
         <p class="label rise">Hírlevél</p>
-        <h2 class="reveal">Szólunk, amikor megnyílik az <em>első</em> kiállítás.</h2>
+        <h2 class="reveal">Szólunk, mikor várható a következő <em>rendezvény</em>.</h2>
         <form id="news" class="news rise" novalidate>
           <label class="label" for="email">E-mail-cím</label>
           <div class="news-row">
