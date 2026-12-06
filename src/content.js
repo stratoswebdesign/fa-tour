@@ -6,10 +6,11 @@ const PAINT = 'assets/paintings/', AMB = 'assets/ambassadors/', PEOPLE = 'assets
 
 // ---------- később tölthető listák ----------
 
-// Támogatók: { name: 'Szervezet neve', url: 'https://…', logo: 'assets/supporters/logo.svg' } – url és logo elhagyható.
+// Támogatók: { name: 'Szervezet neve', url: 'https://…', logo: 'assets/supporters/logo.png' } – url és logo elhagyható.
+// A logó világos táblán jelenik meg, ezért sötét betűs, átlátszó hátterű változat kell belőle.
 export const SUPPORTERS = [
-  { name: 'BKV Zrt.', url: 'https://www.bkv.hu/' },
-  { name: 'Stratos Media', url: 'https://stratosweb.hu/' },
+  { name: 'BKV Zrt.', url: 'https://www.bkv.hu/', logo: 'assets/supporters/bkv.png' },
+  { name: 'Stratos Webdesign', url: 'https://stratosweb.hu/', logo: 'assets/supporters/stratos-webdesign.png' },
 ];
 
 // Rendezvények: { date: '2027. március 21.', title: 'Megnyitó', place: 'Helyszín, város', url: 'https://…' } – url elhagyható.

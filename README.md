@@ -1,6 +1,6 @@
 # Fa Tour
 
-A Fa Tour jótékonysági vándorkiállítás weboldalának prototípusa (Stratos Media · Impact Program).
+A Fa Tour jótékonysági vándorkiállítás weboldalának prototípusa (Stratos Webdesign · Impact Program).
 Görgetéssel bejárható erdő-galéria: a festmények aranykeretben függnek a fák között, megnyithatók, a séta végén pedig hajnalodik.
 
 ## Futtatás
@@ -37,7 +37,7 @@ Minden szöveg és később tölthető lista a `src/content.js` fájlban van:
 - `src/paintings.js` – a keret, a festményanyag és a portrék
 - `src/audio.js` – generált háttérhang
 - `src/path.js` – az ösvény és a közös segédfüggvények
-- `assets/paintings/`, `assets/ambassadors/`, `assets/people/` – festmények, nagyköveti portrék, szervezők
+- `assets/paintings/`, `assets/ambassadors/`, `assets/people/`, `assets/supporters/` – festmények, nagyköveti portrék, szervezők, támogatói logók
 - `assets/logo/` – a „Fatour” logó SVG-ben (`fatour.svg` nagy méretre, `fatour-kicsi.svg` a fejlécbe)
 - `tools/logo/` – a logót rajzoló szkriptek; újragenerálás: `python3 tools/logo/fatour2.py svg assets/logo/fatour.svg`
   (a kis változathoz: `… assets/logo/fatour-kicsi.svg hair=4.4 shade=15`)
