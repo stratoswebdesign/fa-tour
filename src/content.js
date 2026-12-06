@@ -7,13 +7,19 @@ const PAINT = 'assets/paintings/', AMB = 'assets/ambassadors/', PEOPLE = 'assets
 // ---------- később tölthető listák ----------
 
 // Támogatók: { name: 'Szervezet neve', url: 'https://…', logo: 'assets/supporters/logo.svg' } – url és logo elhagyható.
-export const SUPPORTERS = [];
+export const SUPPORTERS = [
+  { name: 'BKV Zrt.', url: 'https://www.bkv.hu/' },
+  { name: 'Stratos Media', url: 'https://stratosweb.hu/' },
+];
 
 // Rendezvények: { date: '2027. március 21.', title: 'Megnyitó', place: 'Helyszín, város', url: 'https://…' } – url elhagyható.
 export const EVENTS = [];
 
 // A pályázati videó címe (YouTube- vagy Vimeo-link). Amíg üres, a videó helye nem látszik.
 const COMPETITION_VIDEO = '';
+
+// A pályázat időpontjai és a jelentkezés e-mail-címe.
+const COMPETITION = { from: '2026. december 11.', to: '2027. február 11.', email: 'fatourpalyazat@gmail.com' };
 
 // Nagykövetek. Új nagykövet: fotó az assets/ambassadors mappába (4:5 arányú állókép), majd egy új sor ide.
 // Az üres keretek („Hamarosan”) számát az EMPTY_FRAMES adja meg.
@@ -50,8 +56,15 @@ const AMBASSADORS = [
     lead: 'Személyes gondolata:',
     quote: 'A gitár a fák második élete, én pedig azért vagyok itt, hogy az elsőt is megvédjük.', by: 'Sinha Róbert',
   },
+  {
+    id: 'nagy-aliz', name: 'Nagy Aliz', src: AMB + 'nagy-aliz.jpg',
+    role: 'Festőművész, tervezőgrafikus',
+    lead: 'A FA TOUR tiszteletbeli nagyköveteként:',
+    quote: 'A festészet arra tanított, hogy időt adjak annak, amit nézek. Egy kézfejen a bőr finom rajzolata éppúgy képes lekötni a figyelmemet, mint egy öreg fa kérgén a repedések. Mindkettőn láthatóvá válik az idő. Azért állok a FA TOUR mellé, mert arra hívja az alkotókat, hogy ilyen személyes figyelemmel forduljanak a természet felé. Kíváncsi vagyok, ki mit vesz észre a körülötte lévő világban és abból mit mutat meg nekünk.',
+    by: 'Nagy Aliz',
+  },
 ];
-const EMPTY_FRAMES = 2;
+const EMPTY_FRAMES = 0;
 
 const AMBASSADORS_INTRO = 'Nagyköveteink saját hangjukkal és történetükkel segítenek közelebb vinni az emberekhez a kezdeményezést. Számukra is fontos, hogy a művészeten keresztül figyelmet adjunk a fák és az erdők ügyének.';
 
@@ -106,6 +119,7 @@ const SECTION_STOPS = [
     caption: 'Moldvai Réka Kék Óriás c. festménye',
     html: `
       <p>A FA TOUR-t Moldvai Réka festőművész kezdeményezte, hogy a festészeten keresztül tegyen a természetért. Veronika társszervezőként dolgozik vele azon, hogy az ötletből vándorkiállítás szülessen, amely művészeket és közönséget kapcsol össze a fák és az erdők ügyéért.</p>
+      <figure class="p-figure"><img src="${PEOPLE}reka-es-veronika.jpg" alt="A FA TOUR két szervezője, Moldvai Réka és Tóth Veronika" width="1200" height="1217" loading="lazy"></figure>
       <section class="p-person">
         <header><img src="${PEOPLE}toth-veronika.jpg" alt="Tóth Veronika portréja" loading="lazy"><div><h3>Tóth Veronika</h3><p class="label">Társszervező</p></div></header>
         <p>„A festészet mellett a művészeti projektek létrehozása és szervezése is fontos része az életemnek. Az elmúlt években volt szerencsém számos festészeti pályázat és kiállítás megálmodásában, megszervezésében és lebonyolításában részt vállalni.</p>
@@ -142,7 +156,8 @@ const SECTION_STOPS = [
       <p>A felhívásra 16 éves kortól bárki jelentkezhet. Kizárólag festményeket várunk, bármilyen festészeti technikával. A téma szabad teret ad a saját látásmódodnak és kreativitásodnak. Az alkotás maximális mérete 1 × 1 méter lehet.</p>
       <p>A pályaműveket szakmai zsűri értékeli: Gasztonyi Kálmán, Győrfi András és Cene Gál István festőművészek.</p>
       <h3>Jelentkezés és kiállítás</h3>
-      <p>Jelentkezni 2026. december 1. és 2027. január 31. között, e-mailben lehet. A részletes tudnivalókat és a jelentkezés módját ezen az oldalon tesszük közzé.</p>
+      <p>Jelentkezni ${COMPETITION.from} és ${COMPETITION.to} között, e-mailben lehet: <a class="p-link" href="mailto:${COMPETITION.email}">${COMPETITION.email}</a></p>
+      <p>A részletes pályázati kiírást hamarosan ezen az oldalon tesszük közzé.</p>
       <p>A kiállítás ünnepélyes megnyitóját 2027. március 21-ére, az Erdők Nemzetközi Napjára tervezzük. A tárlat közel egy hónapon át mutatja majd be az alkotásokat.</p>
       <h3>Festményekből valódi erdő</h3>
       <p>A FA TOUR a művészetet természetvédelmi cselekvéssel kapcsolja össze. Célunk, hogy hozzájáruljunk a 10 Millió Fa Alapítvány Zala vármegyei, hathektáros közösségi erdőtelepítéséhez.</p>
