@@ -24,6 +24,7 @@ Minden szöveg és később tölthető lista a `src/content.js` fájlban van:
 - `SUPPORTERS` – támogatók (név, link, logó)
 - `EVENTS` – rendezvények (dátum, cím, helyszín)
 - `COMPETITION_VIDEO` – a pályázati videó linkje
+- `COMPETITION` – a pályázat dátumai, e-mail-címe és a Facebook-oldal linkje
 - `VERSES` – a séta közben beúszó sorok
 
 Új nagyköveti fotó: 4:5 arányú állókép az `assets/ambassadors` mappába.

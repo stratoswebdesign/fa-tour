@@ -14,13 +14,17 @@ export const SUPPORTERS = [
 ];
 
 // Rendezvények: { date: '2027. március 21.', title: 'Megnyitó', place: 'Helyszín, város', url: 'https://…' } – url elhagyható.
-export const EVENTS = [];
+export const EVENTS = [
+  { date: '2027. március 21.', title: 'A FA TOUR ünnepélyes megnyitója', place: 'OFF Kultur, Budapest' },
+  { date: 'A megnyitó után, három héten át', title: 'Kiállítás a kiválasztott festményekből', place: 'MOM Kulturális Központ, Budapest' },
+];
 
 // A pályázati videó címe (YouTube- vagy Vimeo-link). Amíg üres, a videó helye nem látszik.
 const COMPETITION_VIDEO = '';
 
-// A pályázat időpontjai és a jelentkezés e-mail-címe.
-const COMPETITION = { from: '2026. december 11.', to: '2027. február 11.', email: 'fatourpalyazat@gmail.com' };
+// A pályázat időpontjai, a jelentkezés e-mail-címe és a Facebook-oldal linkje.
+// Amíg a `facebook` üres, a „Kövess minket Facebook-oldalunkon” bekezdés nem látszik.
+const COMPETITION = { from: '2026. december 11.', to: '2027. február 11.', email: 'fatourpalyazat@gmail.com', facebook: '' };
 
 // Nagykövetek. Új nagykövet: fotó az assets/ambassadors mappába (4:5 arányú állókép), majd egy új sor ide.
 // Az üres keretek („Hamarosan”) számát az EMPTY_FRAMES adja meg.
@@ -150,21 +154,53 @@ const SECTION_STOPS = [
     kicker: 'Festészeti pályázat', heading: 'Alkoss a természetért, alkoss a jövőért!',
     caption: 'Moldvai Réka Arany árnyékok c. festménye',
     html: `
-      <p>Arra hívunk, hogy festményeddel mutasd meg, mit jelent számodra a természet, a fák és az erdők világa. Hogyan látod a természet szépségét? Mit üzennél a világnak az alkotásodon keresztül? Milyen erdőt képzelsz el a jövő számára?</p>
-      <p>Engedd szabadjára a fantáziádat, és meséld el a saját történetedet a festészet nyelvén!</p>
+      <p>A FA TOUR festészeti pályázat a fák és az erdők különleges világát, valamint a természet és az ember egymásra gyakorolt hatását állítja középpontba. Arra hívja az alkotókat, hogy egyéni művészi látásmódjukon keresztül mutassák meg, milyen jelentéssel bírnak számukra a fák, az erdők és hogyan jelenik meg mindez saját élményeikben, gondolataikban és érzéseikben.</p>
       ${COMPETITION_VIDEO ? `<p><a class="p-link" href="${esc(COMPETITION_VIDEO)}" target="_blank" rel="noopener">Nézd meg a pályázat videóját</a></p>` : ''}
-      <h3>Kik pályázhatnak?</h3>
-      <p>A felhívásra 16 éves kortól bárki jelentkezhet. Kizárólag festményeket várunk, bármilyen festészeti technikával. A téma szabad teret ad a saját látásmódodnak és kreativitásodnak. Az alkotás maximális mérete 1 × 1 méter lehet.</p>
-      <p>A pályaműveket szakmai zsűri értékeli: Gasztonyi Kálmán, Győrfi András és Cene Gál István festőművészek.</p>
-      <h3>Jelentkezés és kiállítás</h3>
-      <p>Jelentkezni ${COMPETITION.from} és ${COMPETITION.to} között, e-mailben lehet: <a class="p-link" href="mailto:${COMPETITION.email}">${COMPETITION.email}</a></p>
-      <p>A részletes pályázati kiírást hamarosan ezen az oldalon tesszük közzé.</p>
-      <p>A kiállítás ünnepélyes megnyitóját 2027. március 21-ére, az Erdők Nemzetközi Napjára tervezzük. A tárlat közel egy hónapon át mutatja majd be az alkotásokat.</p>
-      <h3>Festményekből valódi erdő</h3>
-      <p>A FA TOUR a művészetet természetvédelmi cselekvéssel kapcsolja össze. Célunk, hogy hozzájáruljunk a 10 Millió Fa Alapítvány Zala vármegyei, hathektáros közösségi erdőtelepítéséhez.</p>
-      <p>Ezt a rendezvényen megvásárolható támogatói jegyek bevételével és a kiállított festmények értékesítésével szeretnénk segíteni. Minden kiállított alkotás bekerül az online galériába is, ahol az alkotók eladásra kínálhatják a festményeiket. Az eladásból származó, általuk felajánlott összeg szintén a közös célt támogathatja.</p>
-      <p>Hiszünk abban, hogy a művészet képes megszólítani, elgondolkodtatni és közösséget teremteni. Egy festmény egy közös változás kezdete is lehet — most te is részese lehetsz ennek az összefogásnak!</p>
-      <p class="p-close">Alkoss a természetért, alkoss a jövőért!<br>FA TOUR – Festett fákból valódi erdők!</p>`,
+      <h3>A pályázatról</h3>
+      <p>A pályázatra 16 éves kortól várjuk az alkotók saját kezűleg készített festményeit, bármilyen festészeti technikával. Digitálisan vagy mesterséges intelligenciával generált alkotásokkal nem lehet pályázni.</p>
+      <dl class="p-facts">
+        <div><dt>Téma</dt><dd>a fák és az erdők világa, valamint az ember hozzájuk fűződő viszonya</dd></div>
+        <div><dt>Elfogadott technika</dt><dd>bármilyen festészeti technika</dd></div>
+        <div><dt>Maximális képméret</dt><dd>100 × 100 cm</dd></div>
+        <div><dt>Beküldhető alkotások száma</dt><dd>alkotónként legfeljebb 2 db festmény</dd></div>
+        <div><dt>Nevezési díj</dt><dd>10&nbsp;000&nbsp;Ft / alkotó, függetlenül a beküldött festmények számától</dd></div>
+      </dl>
+      <h3>A szakmai zsűri</h3>
+      <p>A pályázatra beérkezett alkotásokat három elismert festőművészből álló szakmai zsűri értékeli:</p>
+      <ul class="p-bullets">
+        <li>Gasztonyi Kálmán</li>
+        <li>Győrfi András</li>
+        <li>Cene gál István</li>
+      </ul>
+      <h3>Jelentkezés menete</h3>
+      <p>A pályázaton való részvételhez küldd el a festményeid jó minőségű fotóját a <a class="p-link" href="mailto:${COMPETITION.email}">${COMPETITION.email}</a> e-mail-címre.</p>
+      <p>A levélben kérjük feltüntetni:</p>
+      <ul class="p-bullets">
+        <li>az alkotó nevét,</li>
+        <li>a festmény címét,</li>
+        <li>az alkalmazott festészeti technikát,</li>
+        <li>az alkotás méretét.</li>
+      </ul>
+      <p>Egy alkotó legfeljebb két festménnyel pályázhat. A pályázati anyag beérkezését követően e-mailben tájékoztatunk a további teendőkről, a nevezési díj befizetésének módjáról és a pályázat részleteiről.</p>
+      <h3>Fontos dátumok</h3>
+      <dl class="p-facts">
+        <div><dt>Pályázati időszak</dt><dd>${COMPETITION.from} – ${COMPETITION.to}</dd></div>
+        <div><dt>Eredményhirdetés</dt><dd>2027. február vége</dd></div>
+        <div><dt>Megnyitó</dt><dd>2027. március 21.</dd></div>
+        <div><dt>Kiállítás</dt><dd>a kiválasztott festmények ezt követően három héten át a MOM Kulturális Központban (MOMkult) lesznek láthatók.</dd></div>
+      </dl>
+      <p>A zsűri döntéséről és a kiállításra kiválasztott festményekről az érintett pályázókat e-mailben értesítjük.</p>
+      <h3>Díjazás</h3>
+      <p>Az első három helyezett alkotó pénzdíjazásban részesül, amelynek összege a pályázat eredményességétől függ.</p>
+      <p>A díjazottak emellett a BKV Zrt. jóvoltából múzeumi belépőjegyet kapnak, valamint a három díjazott közös csoportos kiállításon mutatkozhat be díjmentesen a budapesti Passata 2.0 – Pizza Napoletana étteremben, a Váci utcában.</p>
+      <h3>Kiállítás és megnyitó</h3>
+      <p>A kiválasztott festmények és a FA TOUR ünnepélyes megnyitójára 2027. március 21-én, az erdők világnapján kerül sor Budapesten, az OFF Kulturban.</p>
+      <p>A megnyitót követően a festmények három héten keresztül a MOM Kulturális Központban lesznek kiállítva.</p>
+      <h3>Online galéria és műalkotások értékesítése</h3>
+      <p>A kiállításra kiválasztott festmények felkerülnek a FA TOUR online galériájába, ahol az érdeklődők megismerhetik az alkotásokat és alkotóikat. Weboldalunkon a művek díjmentes értékesítésére is lehetőség nyílik. Az alkotók maguk dönthetik el, hogy az eladási bevételük mekkora részével kívánják támogatni a 10 Millió Fa Alapítvány pölöskefői erdőtelepítési projektjét.</p>
+      ${COMPETITION.facebook ? `<p>Kövess minket <a class="p-link" href="${esc(COMPETITION.facebook)}" target="_blank" rel="noopener">Facebook-oldalunkon</a> is, hogy elsőként értesülj a FA TOUR legfrissebb híreiről, a pályázattal kapcsolatos tudnivalókról és a közelgő eseményekről!</p>` : ''}
+      <p>Légy részese a FA TOUR-nak és mutassuk meg együtt, hogyan kapcsolódhat össze a művészet, a természet szeretete és az erdők jövője!</p>
+      <p class="p-close">FA TOUR – Festett fákból valódi erdők.</p>`,
   },
 ];
 

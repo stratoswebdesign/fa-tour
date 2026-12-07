@@ -300,6 +300,13 @@ body.is-open #plate { opacity: 1; visibility: visible; transform: none; transiti
 .p-steps li { counter-increment: ps; display: grid; grid-template-columns: 46px 1fr; column-gap: 8px; row-gap: 6px; border-top: 1px solid var(--rule); padding: 18px 0 14px; }
 .p-steps li::before { content: counter(ps); grid-row: 1 / span 2; font-family: var(--display); font-style: italic; font-weight: 300; font-variation-settings: "SOFT" 100, "WONK" 1; font-size: 46px; line-height: .9; color: var(--gold-hi); }
 .p-steps h3 { margin: 0; font-size: 23px; }
+.p-facts { margin: 0; display: grid; width: 100%; border-top: 1px solid var(--rule); }
+.p-facts > div { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.p-facts dt { font-family: var(--mono); font-size: 10.5px; line-height: 1.5; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-hi); }
+.p-facts dd { margin: 0; opacity: .9; }
+.p-bullets { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.p-bullets li { position: relative; padding-left: 22px; opacity: .9; }
+.p-bullets li::before { content: ""; position: absolute; left: 0; top: .78em; width: 10px; height: 1px; background: var(--gold); }
 .p-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; width: 100%; border-top: 1px solid var(--rule); }
 .p-list li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
 .p-list a, .p-list li { display: flex; align-items: center; gap: 20px; }
