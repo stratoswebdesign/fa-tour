@@ -397,13 +397,7 @@ function enter() {
   lenis?.start();
 }
 
-$('#news').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const input = $('#email'), msg = $('#news-msg');
-  msg.textContent = input.checkValidity()
-    ? 'Ez még prototípus: a feliratkozás a kész oldalon fog működni.'
-    : 'Írj be egy érvényes e-mail-címet, például nev@pelda.hu.';
-});
+// A hírlevél-űrlap rejtve van, amíg nincs mögötte feliratkozási szolgáltatás (lásd index.html, #hirlevel).
 
 // ---------- minőség ----------
 // Ha a gép nem bírja simán, kisebb felbontásra váltunk és elhagyjuk a fényudvart.

@@ -1,6 +1,6 @@
 # Fa Tour
 
-A Fa Tour jótékonysági vándorkiállítás weboldalának prototípusa (Stratos Webdesign · Impact Program).
+A Fa Tour jótékonysági vándorkiállítás weboldala (Stratos Webdesign · Impact Program), élesben: https://fatour.hu/
 Görgetéssel bejárható erdő-galéria: a festmények aranykeretben függnek a fák között, megnyithatók, a séta végén pedig hajnalodik.
 
 ## Futtatás
@@ -45,6 +45,6 @@ Minden szöveg és később tölthető lista a `src/content.js` fájlban van:
 
 ## Állapot
 
-Prototípus. A hírlevél-feliratkozás és az online galéria gombja még nem él.
+Éles oldal. A hírlevél szakasz rejtve van, amíg nincs mögötte feliratkozási szolgáltatás; az online galéria gombja egyelőre a „hamarosan megnyílik” üzenetet írja ki.
 A three.js és a Lenis jelenleg CDN-ről töltődik, élesítés előtt csomagolni kell.
 A festmények Moldvai Réka alkotásai, a portrék a nagykövetek és a szervezők fotói; minden joguk a tulajdonosuké.

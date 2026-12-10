@@ -34,7 +34,8 @@
     <nav class="label" aria-label="Fő navigáció">
       <a href="#kezdemenyezes">A kezdeményezés</a>
       <a href="#rendezvenyek">Rendezvények</a>
-      <a href="#hirlevel">Hírlevél</a>
+      <!-- A hírlevél egyelőre rejtve van (nincs mögötte feliratkozási szolgáltatás). Bekapcsoláskor ezt a linket és a lenti szakaszt is vissza kell tenni. -->
+      <a href="#hirlevel" hidden>Hírlevél</a>
     </nav>
   </header>
 
@@ -120,7 +121,8 @@
         <ul class="events" id="events"></ul>
       </section>
 
-      <section id="hirlevel" class="block">
+      <!-- Rejtett, amíg nincs bekötve egy hírlevél-szolgáltatás (pl. MailerLite, Mailchimp): akkor a `hidden` törölhető, és a src/main.js-ben a #news űrlapot kell a szolgáltatáshoz kötni. -->
+      <section id="hirlevel" class="block" hidden>
         <p class="label rise">Hírlevél</p>
         <h2 class="reveal">Szólunk, mikor várható a következő <em>rendezvény</em>.</h2>
         <form id="news" class="news rise" novalidate>
@@ -136,7 +138,7 @@
       <footer class="foot">
         <div class="foot-meta label">
           <p>Kezdeményező: Moldvai Réka festőművész</p>
-          <p>Weboldal: Stratos Webdesign · Impact Program · prototípus</p>
+          <p>Weboldal: Stratos Webdesign · Impact Program</p>
         </div>
         <div class="foot-mark" aria-hidden="true"></div>
       </footer>
